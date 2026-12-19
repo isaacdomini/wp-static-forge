@@ -296,6 +296,9 @@ same( 'about/', $rel->rewrite_page_url( 'https://example.com/about/', 'index.htm
 same( '../../', $rel->rewrite_page_url( 'https://example.com/', 'blog/hello/index.html' ), 'relative mode: link to home' );
 same( './', $rel->rewrite_page_url( 'https://example.com/blog/hello/', 'blog/hello/index.html' ), 'relative mode: self link' );
 same( '../../about/#team', $rel->rewrite_page_url( 'https://example.com/about/#team', 'blog/hello/index.html' ), 'fragment preserved' );
+same( '../../feed/index.xml', $rel->rewrite_page_url( 'https://example.com/feed/', 'blog/hello/index.html' ), 'feed link has no trailing slash' );
+same( 'feed/index.xml', $rel->rewrite_page_url( 'https://example.com/hello/feed/', 'hello/index.html' ), 'post comments feed link' );
+same( './#respond', $rel->rewrite_page_url( 'https://example.com/hello/?replytocom=3#respond', 'hello/index.html' ), 'replytocom query maps back to the page itself' );
 same( '../../wp-content/themes/t/style.css?ver=1.0', $rel->rewrite_asset_url( 'https://example.com/wp-content/themes/t/style.css?ver=1.0', 'blog/hello/index.html' ), 'relative asset with version query' );
 
 $rootm = new Path_Mapper( 'https://example.com/', array( 'mode' => 'root' ) );

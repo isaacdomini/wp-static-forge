@@ -198,22 +198,15 @@ class Path_Mapper {
 			return $base . ( $slug ? implode( '_', $slug ) : 'index' ) . '.html';
 		}
 		if ( '' !== $query ) {
-			// Pretty permalinks with query args (e.g. pagination fallbacks): encode into filename.
-			parse_str( $query, $q );
-			$slug = array();
-			foreach ( $q as $k => $v ) {
-				if ( is_scalar( $v ) ) {
-					$slug[] = sanitize_slug( $k . '-' . $v );
-				}
-			}
-			$suffix = $slug ? '-' . implode( '_', $slug ) : '';
+			// Pretty permalinks: query args such as ?replytocom=1 do not change the
+			// underlying page, so map to the page itself.
 			if ( '' === $rel ) {
-				return 'index' . $suffix . '.html';
+				return 'index.html';
 			}
 			if ( preg_match( '/\.(xml|xsl|txt|json)$/i', $rel ) ) {
 				return $rel;
 			}
-			return rtrim( $rel, '/' ) . $suffix . '/index.html';
+			return rtrim( $rel, '/' ) . '/index.' . ( $this->is_feed_path( $path ) ? 'xml' : 'html' );
 		}
 
 		if ( '' === $rel ) {
@@ -341,9 +334,13 @@ class Path_Mapper {
 		$p      = Url_Helper::parse( $abs_url );
 		$path   = Url_Helper::path( $abs_url );
 		$is_dir = '/' === substr( $path, -1 ) || ( '' !== $this->prefix && $path === $this->prefix );
+		if ( ! preg_match( '#(^|/)index\.html$#', $file ) ) {
+			// Feeds and XML/text files are files, not directories, even if the URL ends with a slash.
+			$is_dir = false;
+		}
 		$suffix = '';
-		if ( ! empty( $p['query'] ) && false !== strpos( $file, '/index' ) && $this->pretty ) {
-			$suffix .= '?' . $p['query'];
+		if ( ! empty( $p['query'] ) && $this->pretty && 'index.html' === basename( $file ) ) {
+			// Query args are not meaningful for static page files.
 		} elseif ( ! empty( $p['query'] ) && preg_match( '/\.(xml|txt|json)$/i', $file ) ) {
 			$suffix .= '?' . $p['query'];
 		}
